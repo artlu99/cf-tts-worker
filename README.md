@@ -22,25 +22,33 @@ bun deploy
 
 ## API
 
+OpenAPI-compliant, end-to-end type-safe.
+
+- **Discovery:** `GET /openapi.json` — OpenAPI 3.0 spec
+- **Docs UI:** `GET /docs` — Scalar API reference (interactive)
+- **LLM docs:** `GET /llms.txt` — Markdown API reference for LLMs ([llmstxt.org](https://llmstxt.org))
+- **Type-safe client:** Types are generated automatically on `bun install` (no server needed)
+
 ### POST /echo
 
-Convert text to speech.
+Convert text to speech. Outputs OGG Opus (Discord-friendly).
 
 **Request:**
 ```json
 {
   "text": "Hello from Cloudflare Workers AI!",
-  "model": "aura-2-en"
+  "model": "aura-2-en",
+  "speaker": "luna"
 }
 ```
 
 **Parameters:**
 - `text` (required): The text to convert to speech
-- `model` (optional): The TTS model to use (defaults to `aura-2-en`)
-- `lang` (optional): Language code for MeloTTS (e.g., `"en"`, `"fr"`, `"zh"`)
+- `model` (optional): `aura-2-en` | `aura-2-es` | `aura-1` (default: `aura-2-en`)
+- `speaker` (optional): Voice ID (model-specific, see UI at `/`)
 
 **Response:**
-- Content-Type: `audio/mpeg`
+- Content-Type: `audio/ogg`
 - Headers: `x-model`, `x-input-text`
 
 **Example:**
@@ -48,7 +56,7 @@ Convert text to speech.
 curl -X POST http://localhost:8787/echo \
   -H 'Content-Type: application/json' \
   -d '{"text": "Hello world!"}' \
-  -o output.mp3
+  -o output.ogg
 ```
 
 ## Available Models
@@ -58,17 +66,12 @@ curl -X POST http://localhost:8787/echo \
 | Deepgram Aura-2 English | `aura-2-en` | $0.03 per 1k characters | Latest English TTS, 40 speakers |
 | Deepgram Aura-2 Spanish | `aura-2-es` | $0.03 per 1k characters | Latest Spanish TTS, 10 speakers |
 | Deepgram Aura-1 | `aura-1` | $0.015 per 1k characters | Previous generation, 12 speakers |
-| MyShell.ai MeloTTS | `melotts` | $0.0002 per audio minute | Multilingual, supports `lang` parameter* |
-
-*Note: MeloTTS supports multiple languages via the `lang` parameter (e.g., `"en"`, `"fr"`, `"zh"`). The API automatically handles the different input format and base64-encoded responses.
 
 ## Deepgram Voices
 
-https://deepgram.com/product/text-to-speech
-
 descriptions here
 
-https://playground.deepgram.com/?endpoint=speak&architecture=aura-2&language=en
+https://developers.deepgram.com/docs/tts-models#aura-2-all-available-english-voices
 
 ## Scripts
 
@@ -76,5 +79,6 @@ https://playground.deepgram.com/?endpoint=speak&architecture=aura-2&language=en
 |---------|-------------|
 | `bun dev` | Start local development server |
 | `bun deploy` | Deploy to Cloudflare |
-| `bun run echo` | Test the TTS endpoint (saves to output.mp3) |
-| `bun wrangler:types` | Generate TypeScript types |
+| `bun run echo` | Test the TTS endpoint (saves to output.ogg) |
+| `bun wrangler:types` | Generate Worker TypeScript types |
+| `bun run generate` | Regenerate OpenAPI spec + client types (runs on postinstall) |

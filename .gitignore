@@ -15,3 +15,5 @@ worker-configuration.d.ts
 
 # Generated output
 out/
+openapi.json
+openapi.d.ts
