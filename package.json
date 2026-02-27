@@ -1,0 +1,19 @@
+{
+  "name": "cf-tts-worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "echo": "mkdir -p out && FILENAME=out/$(date -Iseconds | tr ':' '-')-aura-2-en.ogg && curl -X POST http://localhost:8787/echo -H 'Content-Type: application/json' -d '{\"text\": \"Hello from Cloudflare Workers AI!\" }' -o \"$FILENAME\" && echo \"Saved to $FILENAME\"",
+    "echo:melo": "mkdir -p out && FILENAME=out/$(date -Iseconds | tr ':' '-')-melotts.mp3 && curl -X POST http://localhost:8787/echo -H 'Content-Type: application/json' -d '{\"text\": \"Hello from Melo T T S!\", \"model\": \"melotts\", \"lang\": \"en\" }' -o \"$FILENAME\" && echo \"Saved to $FILENAME\"",
+    "wrangler:types": "wrangler types"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.2",
+    "wrangler": "^4.69.0",
+    "@types/bun": "latest"
+  },
+  "module": "src/index.ts",
+  "type": "module"
+}

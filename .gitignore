@@ -1,0 +1,17 @@
+# Dependency directories
+node_modules/
+bun.lock
+
+# TypeScript cache
+worker-configuration.d.ts
+\*.tsbuildinfo
+
+# wrangler project
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+.wrangler/
+
+# Generated output
+out/

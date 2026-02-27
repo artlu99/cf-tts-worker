@@ -1,0 +1,7 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "cf-tts-worker",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-02-27",
+	"ai": { "binding": "AI" }
+}
