@@ -8,7 +8,8 @@
     "echo": "mkdir -p out && FILENAME=out/$(date -Iseconds | tr ':' '-')-aura-2-en.ogg && curl -X POST http://localhost:8787/echo -H 'Content-Type: application/json' -d '{\"text\": \"Hello from Cloudflare Workers AI!\" }' -o \"$FILENAME\" && echo \"Saved to $FILENAME\"",
     "wrangler:types": "wrangler types",
     "generate": "bun run scripts/generate-openapi.ts",
-    "postinstall": "bun run generate"
+    "postinstall": "bun run generate",
+    "sample-all-voices": "bun run scripts/sample-all-voices.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

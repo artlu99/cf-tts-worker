@@ -32,7 +32,6 @@ const TTS_SPEAKERS = {
 				name: "All Voices",
 				speakers: [
 					{ id: "luna", gender: "feminine", accent: "American", desc: "Friendly, Natural, Engaging" },
-					{ id: "stella", gender: "feminine", accent: "American", desc: "Clear, Professional" },
 					{ id: "asteria", gender: "feminine", accent: "American", desc: "Clear, Confident, Energetic" },
 					{ id: "athena", gender: "feminine", accent: "American", desc: "Calm, Smooth, Professional" },
 					{ id: "aurora", gender: "feminine", accent: "American", desc: "Cheerful, Expressive" },
@@ -56,7 +55,6 @@ const TTS_SPEAKERS = {
 					{ id: "hermes", gender: "masculine", accent: "American", desc: "Expressive, Engaging" },
 					{ id: "orion", gender: "masculine", accent: "American", desc: "Approachable, Comfortable" },
 					{ id: "orpheus", gender: "masculine", accent: "American", desc: "Professional, Clear, Trustworthy" },
-					{ id: "perseus", gender: "masculine", accent: "American", desc: "Confident, Professional" },
 					{ id: "atlas", gender: "masculine", accent: "American", desc: "Enthusiastic, Confident" },
 					{ id: "zeus", gender: "masculine", accent: "American", desc: "Deep, Trustworthy, Smooth" },
 					{ id: "draco", gender: "masculine", accent: "British", desc: "Warm, Approachable, Baritone" },
@@ -67,7 +65,6 @@ const TTS_SPEAKERS = {
 					{ id: "odysseus", gender: "masculine", accent: "American", desc: "Calm, Smooth, Professional" },
 					{ id: "pluto", gender: "masculine", accent: "American", desc: "Smooth, Calm, Empathetic" },
 					{ id: "saturn", gender: "masculine", accent: "American", desc: "Knowledgeable, Confident" },
-					{ id: "selene", gender: "feminine", accent: "American", desc: "Expressive, Engaging, Energetic" },
 				],
 			},
 		],
@@ -93,13 +90,6 @@ const TTS_SPEAKERS = {
 					{ id: "selena", gender: "feminine", accent: "Latin American", desc: "Approachable, Casual, Friendly" },
 					{ id: "javier", gender: "masculine", accent: "Mexican", desc: "Approachable, Professional" },
 					{ id: "sirio", gender: "masculine", accent: "Mexican", desc: "Calm, Professional, Empathetic" },
-					{ id: "agustina", gender: "feminine", accent: "Peninsular", desc: "Calm, Clear, Expressive" },
-					{ id: "antonia", gender: "feminine", accent: "Argentine", desc: "Approachable, Enthusiastic" },
-					{ id: "gloria", gender: "feminine", accent: "Colombian", desc: "Casual, Clear, Natural" },
-					{ id: "luciano", gender: "masculine", accent: "Mexican", desc: "Charismatic, Cheerful" },
-					{ id: "olivia", gender: "feminine", accent: "Mexican", desc: "Calm, Casual, Warm" },
-					{ id: "silvia", gender: "feminine", accent: "Peninsular", desc: "Charismatic, Clear, Warm" },
-					{ id: "valerio", gender: "masculine", accent: "Mexican", desc: "Deep, Knowledgeable" },
 				],
 			},
 		],
@@ -291,38 +281,53 @@ app.get("/", (c) => {
 		.speaker-desc { font-size: 11px; color: #888; font-style: italic; margin-top: 1px; }
 		.speaker-option.selected { background: #e6f4ff; }
 		.help-text { font-size: 12px; color: #666; margin-top: 5px; }
+		.accent-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+		.accent-filters label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 0; cursor: pointer; font-size: 13px; }
+		.accent-filters input { width: 16px; height: 16px; margin: 0; }
+		.accent-filters .filter-label { font-weight: bold; margin-right: 4px; font-size: 12px; color: #666; }
+		.gender-filters { display: flex; gap: 12px; margin-bottom: 10px; align-items: center; }
+		.gender-filters label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; margin: 0; cursor: pointer; font-size: 13px; }
+		.gender-filters input { width: 16px; height: 16px; margin: 0; }
+		.gender-filters .filter-label { font-weight: bold; margin-right: 4px; font-size: 12px; color: #666; }
 	</style>
 </head>
 <body>
-	<h1>Cloudflare AI TTS Worker</h1>
 	<p><a href="/docs">OpenAPI (Scalar)</a></p>
+	<h1>Cloudflare AI TTS Worker</h1>
 	<form id="tts-form">
 		<div class="form-group">
 			<label for="text">Text to speech:</label>
 			<textarea id="text" name="text" placeholder="Enter text to convert to speech..." required>Hello from Cloudflare Workers AI!</textarea>
 		</div>
 
+		<button type="submit" id="submit-btn">Generate Audio</button>
+
 		<div class="form-group">
 			<label for="model">Model:</label>
 			<select id="model" name="model">
 				<option value="aura-2-en">aura-2-en (English, $0.03/1k chars)</option>
 				<option value="aura-2-es">aura-2-es (Spanish, $0.03/1k chars)</option>
-				<option value="aura-1">aura-1 (English, $0.015/1k chars)</option>
+				<option value="aura-1" selected>aura-1 (English, $0.015/1k chars)</option>
 			</select>
 		</div>
 
 		<div class="form-group">
 			<label>Speaker:</label>
+			<div id="gender-filters" class="gender-filters">
+				<span class="filter-label">Gender:</span>
+				<label><input type="radio" name="gender" value="both" checked> Both</label>
+				<label><input type="radio" name="gender" value="feminine"> Female</label>
+				<label><input type="radio" name="gender" value="masculine"> Male</label>
+			</div>
+			<div id="accent-filters" class="accent-filters"></div>
 			<div id="speaker-container" class="speaker-container"></div>
-			<p class="help-text">Default speaker is pre-selected. Click to change.</p>
+			<p class="help-text">Default speaker is pre-selected. Click to change. Filter by accent above.</p>
 		</div>
 
 		<div class="confirm">
 			<input type="checkbox" id="confirm" name="confirm">
 			<label for="confirm">dangerously-skip-permissions</label>
 		</div>
-
-		<button type="submit" id="submit-btn">Generate Audio</button>
 	</form>
 	<div id="status"></div>
 
@@ -330,18 +335,58 @@ app.get("/", (c) => {
 		const SPEAKERS = ${speakersJson};
 
 		const modelSelect = document.getElementById('model');
+		const genderFilters = document.getElementById('gender-filters');
+		const accentFiltersContainer = document.getElementById('accent-filters');
 		const speakerContainer = document.getElementById('speaker-container');
 		const form = document.getElementById('tts-form');
 		const confirm = document.getElementById('confirm');
 		const status = document.getElementById('status');
 		const submitBtn = document.getElementById('submit-btn');
 
+		function getSelectedAccents() {
+			return Array.from(accentFiltersContainer.querySelectorAll('input:checked')).map(cb => cb.value);
+		}
+
 		function updateSpeakers() {
 			const model = modelSelect.value;
 			const config = SPEAKERS[model];
+			const allSpeakers = config.categories.flatMap(c => c.speakers);
+			const accents = [...new Set(allSpeakers.map(s => s.accent))].sort();
+			const prevSelected = getSelectedAccents();
+
+			accentFiltersContainer.innerHTML = '';
+			const span = document.createElement('span');
+			span.className = 'filter-label';
+			span.textContent = 'Accent:';
+			accentFiltersContainer.appendChild(span);
+			accents.forEach(accent => {
+				const label = document.createElement('label');
+				const cb = document.createElement('input');
+				cb.type = 'checkbox';
+				cb.value = accent;
+				if (prevSelected.includes(accent)) cb.checked = true;
+				cb.addEventListener('change', updateSpeakers);
+				label.appendChild(cb);
+				label.appendChild(document.createTextNode(accent));
+				accentFiltersContainer.appendChild(label);
+			});
+
+			const selectedAccents = getSelectedAccents();
+			const gender = genderFilters.querySelector('input[name="gender"]:checked')?.value || 'both';
+			const accentFilter = speaker => selectedAccents.length === 0 || selectedAccents.includes(speaker.accent);
+			const genderFilter = speaker => gender === 'both' || speaker.gender === gender;
+			const filter = speaker => accentFilter(speaker) && genderFilter(speaker);
+
+			const checkedId = speakerContainer.querySelector('input[name="speaker"]:checked')?.value;
 			speakerContainer.innerHTML = '';
 
+			const allFiltered = config.categories.flatMap(c => c.speakers.filter(filter));
+			const defaultId = [config.default, checkedId, allFiltered[0]?.id].find(id => id && allFiltered.some(s => s.id === id));
+
 			config.categories.forEach(category => {
+				const filtered = category.speakers.filter(filter);
+				if (filtered.length === 0) return;
+
 				const categoryDiv = document.createElement('div');
 				categoryDiv.className = 'speaker-category';
 
@@ -353,7 +398,7 @@ app.get("/", (c) => {
 				const grid = document.createElement('div');
 				grid.className = 'speaker-grid';
 
-				category.speakers.forEach(speaker => {
+				filtered.forEach(speaker => {
 					const optionDiv = document.createElement('div');
 					optionDiv.className = 'speaker-option';
 
@@ -362,7 +407,7 @@ app.get("/", (c) => {
 					input.name = 'speaker';
 					input.id = 'speaker-' + speaker.id;
 					input.value = speaker.id;
-					if (speaker.id === config.default) {
+					if (speaker.id === defaultId) {
 						input.checked = true;
 						optionDiv.classList.add('selected');
 					}
@@ -409,6 +454,7 @@ app.get("/", (c) => {
 		}
 
 		modelSelect.addEventListener('change', updateSpeakers);
+		genderFilters.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', updateSpeakers));
 		updateSpeakers();
 
 		form.addEventListener('submit', async (e) => {
