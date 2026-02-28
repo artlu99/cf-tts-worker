@@ -4,43 +4,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a **Cloudflare Workers** project for a Text-to-Speech (TTS) service, deployed to Cloudflare's edge network. Uses Bun as the JavaScript runtime and package manager.
-
-## Development Commands
-
-```bash
-bun install          # Install dependencies
-bun run dev          # Start local dev server at localhost:8787
-bun test             # Run tests with Vitest
-bun run deploy       # Deploy to Cloudflare Workers
-bun run cf-typegen   # Generate TypeScript types after modifying wrangler.jsonc bindings
-```
+Cloudflare Workers TTS service using Workers AI (Deepgram Aura). Uses Bun as runtime and package manager.
 
 ## Architecture
 
 ```
 src/index.ts         # Main worker entry point (ExportedHandler<Env>)
-test/index.spec.ts   # Tests using @cloudflare/vitest-pool-workers
-wrangler.jsonc       # Cloudflare Worker configuration (bindings, compatibility flags)
+scripts/             # generate-openapi.ts, sample-all-voices.ts
+wrangler.jsonc       # AI binding, nodejs_compat
 ```
 
-The worker exports a `fetch` handler that receives `(request, env, ctx)`. Bind resources in `wrangler.jsonc` and regenerate types with `bun run cf-typegen`.
+Bind resources in `wrangler.jsonc`, then run `bun wrangler:types`.
 
 ## Bun Usage
 
-Default to using Bun instead of Node.js:
+Default to Bun instead of Node.js:
 
 - `bun <file>` instead of `node <file>` or `ts-node <file>`
-- `bun test` instead of `jest` or `vitest` (note: this project uses `vitest` via `bun test`)
 - `bun install` instead of `npm install`
 - `bun run <script>` instead of `npm run <script>`
 - `bunx <package> <command>` instead of `npx <package> <command>`
-- Bun automatically loads .env, so don't use dotenv
+- Bun loads .env automatically; don't use dotenv
 
-## Cloudflare Workers Notes
+## Cloudflare Workers
 
-- **Node.js compatibility**: Enabled via `nodejs_compat` flag
-- **Always fetch current docs** before Workers, KV, R2, D1, Durable Objects, Queues, Vectorize, AI, or Agents SDK tasks: https://developers.cloudflare.com/workers/
-- **Limits**: Retrieve from each product's `/platform/limits/` page
-- **Error 1102**: CPU/memory exceeded - check `/workers/platform/limits/`
-- **MCP**: `https://docs.mcp.cloudflare.com/mcp`
+- **Node.js compatibility**: `nodejs_compat` flag in wrangler.jsonc
+- **Fetch current docs** before Workers/KV/R2/D1/DO/Queues/Vectorize/AI tasks: https://developers.cloudflare.com/workers/
+- **Limits**: Each product's `/platform/limits/` page
+- **MCP**: https://docs.mcp.cloudflare.com/mcp

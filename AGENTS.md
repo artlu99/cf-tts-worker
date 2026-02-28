@@ -9,16 +9,6 @@ STOP. Your knowledge of Cloudflare Workers APIs and limits may be outdated. Alwa
 
 For all limits and quotas, retrieve from the product's `/platform/limits/` page. eg. `/workers/platform/limits`
 
-## Commands
-
-| Command | Purpose |
-|---------|---------|
-| `bun dev` | Local development |
-| `bun deploy` | Deploy to Cloudflare |
-| `bun wrangler:types` | Generate TypeScript types |
-
-Run `bun wrangler:types` after changing bindings in wrangler.jsonc.
-
 ## Node.js Compatibility
 
 https://developers.cloudflare.com/workers/runtime-apis/nodejs/
@@ -32,3 +22,7 @@ https://developers.cloudflare.com/workers/runtime-apis/nodejs/
 
 Retrieve API references and limits from:
 `/kv/` · `/r2/` · `/d1/` · `/durable-objects/` · `/queues/` · `/vectorize/` · `/workers-ai/` · `/agents/`
+
+## This Project
+
+TTS via Workers AI (Deepgram Aura). Bearer auth via `env.SECRET`. See README for setup and commands.
